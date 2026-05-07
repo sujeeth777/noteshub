@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="navbar">
+    <h2>🚀 NotesHub</h2>
+    <div>
+        <a href="/">Home</a>
+        {% if session.get('user_id') %}
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/explore">Explore</a>
+            <a href="/login">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container" style="text-align: center; padding: 100px 20px;">
+    <h1 style="color: white; font-size: 80px; margin: 0;">404</h1>
+    <h2 style="color: white;">Page Not Found</h2>
+    <p style="color: rgba(255,255,255,0.8); font-size: 18px; margin-bottom: 30px;">
+        Sorry, the page you're looking for doesn't exist.
+    </p>
+    <a href="/" class="btn">Go Home</a>
+</div>
+
+</body>
+</html>

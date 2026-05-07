@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Login - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <h2>Welcome Back</h2>
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label }}
+                {% if form.username.errors %}
+                    {{ form.username(class="form-control is-invalid", placeholder="Enter your username") }}
+                    <div class="error-messages">
+                        {% for error in form.username.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.username(class="form-control", placeholder="Enter your username") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {% if form.password.errors %}
+                    {{ form.password(class="form-control is-invalid", placeholder="Enter your password") }}
+                    <div class="error-messages">
+                        {% for error in form.password.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.password(class="form-control", placeholder="Enter your password") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>
+                    {{ form.remember_me() }}
+                    Remember me
+                </label>
+            </div>
+
+            {{ form.submit(class="btn btn-submit") }}
+        </form>
+
+        <p style="margin-top:20px; text-align:center; color:rgba(255,255,255,0.8);">
+            Don't have an account? <a href="/register" style="color:#7dd3fc; text-decoration:none;">Register here</a>
+        </p>
+    </div>
+</div>
+
+<style>
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: white;
+    font-weight: 500;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-family: inherit;
+}
+
+.form-group input[type="text"]::placeholder,
+.form-group input[type="password"]::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="password"]:focus {
+    outline: none;
+    border-color: #7dd3fc;
+    background: rgba(255,255,255,0.15);
+}
+
+.form-group input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+.error-messages {
+    color: #fca5a5;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.btn-submit {
+    width: 100% !important;
+    margin-top: 15px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Browse by Subject - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: white; margin-bottom: 30px;">📚 Browse by Subject</h1>
+
+    <!-- SUBJECT FILTER -->
+    <div class="subject-filter" style="margin-bottom: 30px;">
+        <div class="subject-list">
+            <a href="/subjects" class="subject-btn {% if not selected_subject %}active{% endif %}">
+                All Subjects
+            </a>
+            {% for subject in subjects %}
+                <a href="/subjects?subject={{ subject }}" class="subject-btn {% if subject == selected_subject %}active{% endif %}">
+                    {{ subject }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- NOTES GRID -->
+    {% if notes.items %}
+        {% if selected_subject %}
+            <h2 style="color: white; margin-bottom: 20px;">{{ selected_subject }}</h2>
+        {% endif %}
+
+        <div class="notes-grid">
+            {% for note in notes.items %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p class="subject-tag">{{ note.subject }}</p>
+                    {% if note.description %}
+                        <p class="note-preview">{{ note.description[:100] }}...</p>
+                    {% endif %}
+                    <p class="note-author-small">By {{ note.author.username }}</p>
+                    <p class="note-date">{{ note.created_at.strftime('%b %d, %Y') }}</p>
+                    <div class="note-meta">
+                        <span>⬇ {{ note.downloads }}</span>
+                        <span>⭐ {{ note.downloads }}</span>
+                    </div>
+                    <a class="btn" href="/notes/{{ note.id }}">View</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if notes.pages > 1 %}
+            <div class="pagination">
+                {% if notes.has_prev %}
+                    <a href="{{ url_for('main.subjects', subject=selected_subject, page=notes.prev_num) }}" class="btn">← Previous</a>
+                {% endif %}
+
+                {% for page_num in notes.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == notes.page %}
+                            <span class="page-current">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('main.subjects', subject=selected_subject, page=page_num) }}" class="btn">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if notes.has_next %}
+                    <a href="{{ url_for('main.subjects', subject=selected_subject, page=notes.next_num) }}" class="btn">Next →</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <h2 style="color: white;">No notes available</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-top: 10px;">
+                No notes found in this category yet.
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.subject-filter {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.subject-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.subject-btn {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+    font-size: 14px;
+}
+
+.subject-btn:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+}
+
+.subject-btn.active {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    font-weight: 600;
+}
+
+.subject-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 8px 0;
+}
+
+.note-preview {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+.note-author-small {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin: 5px 0;
+}
+
+.note-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin: 5px 0;
+}
+
+.note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 10px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.page-current {
+    padding: 8px 12px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

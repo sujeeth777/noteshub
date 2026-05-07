@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Register - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <h2>Create Your Account</h2>
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label }}
+                {% if form.username.errors %}
+                    {{ form.username(class="form-control is-invalid", placeholder="Choose a username") }}
+                    <div class="error-messages">
+                        {% for error in form.username.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.username(class="form-control", placeholder="Choose a username") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {% if form.email.errors %}
+                    {{ form.email(class="form-control is-invalid", placeholder="your@email.com") }}
+                    <div class="error-messages">
+                        {% for error in form.email.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.email(class="form-control", placeholder="your@email.com") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {% if form.password.errors %}
+                    {{ form.password(class="form-control is-invalid", placeholder="Enter password") }}
+                    <div class="error-messages">
+                        {% for error in form.password.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.password(class="form-control", placeholder="Enter password") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {% if form.confirm_password.errors %}
+                    {{ form.confirm_password(class="form-control is-invalid", placeholder="Confirm password") }}
+                    <div class="error-messages">
+                        {% for error in form.confirm_password.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.confirm_password(class="form-control", placeholder="Confirm password") }}
+                {% endif %}
+            </div>
+
+            {{ form.submit(class="btn btn-submit") }}
+        </form>
+
+        <p style="margin-top:20px; text-align:center; color:rgba(255,255,255,0.8);">
+            Already have an account? <a href="/login" style="color:#7dd3fc; text-decoration:none;">Login</a>
+        </p>
+    </div>
+</div>
+
+<style>
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: white;
+    font-weight: 500;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-family: inherit;
+}
+
+.form-group input::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #7dd3fc;
+    background: rgba(255,255,255,0.15);
+}
+
+.error-messages {
+    color: #fca5a5;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.btn-submit {
+    width: 100% !important;
+    margin-top: 15px;
+}
+</style>
+{% endblock %}

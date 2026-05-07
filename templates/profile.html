@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }}'s Profile - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+        <div class="profile-info">
+            <h1>{{ user.username }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+            {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+            {% endif %}
+            <p class="profile-joined">Joined {{ user.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+
+        <div class="profile-stats">
+            <div class="profile-stat">
+                <span class="stat-value">{{ total_notes }}</span>
+                <span class="stat-label">Notes Shared</span>
+            </div>
+            <div class="profile-stat">
+                <span class="stat-value">{{ total_downloads }}</span>
+                <span class="stat-label">Total Downloads</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER'S NOTES -->
+    <div style="margin-top: 50px;">
+        <h2 style="color: white; margin-bottom: 20px;">📚 Public Notes</h2>
+
+        {% if notes.items %}
+            <div class="notes-grid">
+                {% for note in notes.items %}
+                    <div class="note-card">
+                        <h3>{{ note.title }}</h3>
+                        <p class="subject-tag">{{ note.subject }}</p>
+                        {% if note.description %}
+                            <p class="note-preview">{{ note.description[:100] }}...</p>
+                        {% endif %}
+                        <p class="note-date">{{ note.created_at.strftime('%b %d, %Y') }}</p>
+                        <div class="note-meta">
+                            <span>⬇ {{ note.downloads }}</span>
+                            <span>{% if note.is_public %}🌍 Public{% else %}🔒 Private{% endif %}</span>
+                        </div>
+                        <a class="btn" href="/notes/{{ note.id }}">View</a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- PAGINATION -->
+            {% if notes.pages > 1 %}
+                <div class="pagination">
+                    {% if notes.has_prev %}
+                        <a href="{{ url_for('main.profile', username=user.username, page=notes.prev_num) }}" class="btn">← Previous</a>
+                    {% endif %}
+
+                    {% for page_num in notes.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == notes.page %}
+                                <span class="page-current">{{ page_num }}</span>
+                            {% else %}
+                                <a href="{{ url_for('main.profile', username=user.username, page=page_num) }}" class="btn">{{ page_num }}</a>
+                            {% endif %}
+                        {% else %}
+                            <span>...</span>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if notes.has_next %}
+                        <a href="{{ url_for('main.profile', username=user.username, page=notes.next_num) }}" class="btn">Next →</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <p style="color: rgba(255,255,255,0.7); text-align: center; padding: 40px;">
+                No public notes yet.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.profile-header {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 40px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.profile-info h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.profile-email {
+    color: #7dd3fc;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.profile-bio {
+    color: rgba(255,255,255,0.8);
+    font-size: 16px;
+    margin: 15px 0;
+    max-width: 400px;
+}
+
+.profile-joined {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.profile-stat {
+    text-align: center;
+}
+
+.profile-stat .stat-value {
+    display: block;
+    font-size: 32px;
+    font-weight: bold;
+    color: #7dd3fc;
+}
+
+.profile-stat .stat-label {
+    display: block;
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.subject-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 8px 0;
+}
+
+.note-preview {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+.note-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin: 5px 0;
+}
+
+.note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 10px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.page-current {
+    padding: 8px 12px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .profile-stats {
+        width: 100%;
+        justify-content: space-around;
+    }
+}
+</style>
+{% endblock %}

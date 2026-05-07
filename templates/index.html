@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}NotesHub - Share & Explore Notes{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>The Smart Student Notes Platform</h1>
+        <p>
+            Upload, explore, and access high-quality study notes 
+            from students around the world. Build your technical skills faster.
+        </p>
+        <div class="hero-buttons">
+            <a class="btn" href="/explore">Explore Notes</a>
+            {% if not session.get('user_id') %}
+                <a class="btn secondary-btn" href="/register">Get Started</a>
+            {% else %}
+                <a class="btn secondary-btn" href="/notes/upload">Upload Notes</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- STATS SECTION -->
+<section class="stats-section">
+    <div class="stat-card">
+        <h3>{{ total_users }}</h3>
+        <p>Active Users</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_notes }}</h3>
+        <p>Public Notes</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_downloads }}</h3>
+        <p>Total Downloads</p>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+    <div class="feature-card">
+        <h3>📂 Upload Notes</h3>
+        <p>Share your PDFs and organize all your study material in one place.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>🌍 Explore Community Notes</h3>
+        <p>Find public notes uploaded by students across all subjects.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>💬 Community Discussions</h3>
+        <p>Comment and discuss notes with other students to enhance learning.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>📊 Track Impact</h3>
+        <p>See how many times your notes have helped other students.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>🎓 Build Your Profile</h3>
+        <p>Showcase your expertise and contribute to the knowledge community.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>🔒 Privacy Control</h3>
+        <p>Choose to share notes publicly or keep them private.</p>
+    </div>
+</section>
+
+<!-- POPULAR NOTES -->
+<section style="padding: 50px 20px;">
+    <h2 style="color: white; text-align: center; margin-bottom: 30px;">🔥 Most Downloaded Notes</h2>
+    {% if popular_notes %}
+        <div class="notes-grid">
+            {% for note in popular_notes %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p class="subject-tag">{{ note.subject }}</p>
+                    <p class="note-author-small">By {{ note.author.username }}</p>
+                    <div class="note-meta">
+                        <span>⬇ {{ note.downloads }}</span>
+                        <span>{{ note.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <a class="btn" href="/notes/{{ note.id }}">View</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<!-- RECENT NOTES -->
+<section style="padding: 50px 20px;">
+    <h2 style="color: white; text-align: center; margin-bottom: 30px;">📚 Recently Added</h2>
+    {% if recent_notes %}
+        <div class="notes-grid">
+            {% for note in recent_notes %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p class="subject-tag">{{ note.subject }}</p>
+                    <p class="note-author-small">By {{ note.author.username }}</p>
+                    <div class="note-meta">
+                        <span>⬇ {{ note.downloads }}</span>
+                        <span>{{ note.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <a class="btn" href="/notes/{{ note.id }}">View</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+    <h2>How NotesHub Works</h2>
+    <div class="steps">
+        <div class="step">
+            <h3>1️⃣ Register</h3>
+            <p>Create your free account in seconds.</p>
+        </div>
+
+        <div class="step">
+            <h3>2️⃣ Upload</h3>
+            <p>Share your PDF notes with the community.</p>
+        </div>
+
+        <div class="step">
+            <h3>3️⃣ Explore</h3>
+            <p>Discover notes from students worldwide.</p>
+        </div>
+
+        <div class="step">
+            <h3>4️⃣ Learn</h3>
+            <p>Access quality materials anytime, anywhere.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+    {% if not session.get('user_id') %}
+        <h2>Ready to Join Our Community?</h2>
+        <p>Start sharing your knowledge and building your technical skills today.</p>
+        <a class="btn btn-large" href="/register">Get Started for Free</a>
+    {% else %}
+        <h2>Continue Exploring?</h2>
+        <p>Browse more notes or upload your own materials.</p>
+        <a class="btn btn-large" href="/explore">Browse Notes</a>
+        <a class="btn btn-large secondary-btn" href="/notes/upload">Upload Notes</a>
+    {% endif %}
+</section>
+
+<style>
+.stats-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 50px 40px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    color: white;
+}
+
+.stat-card h3 {
+    font-size: 36px;
+    color: #7dd3fc;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    color: rgba(255,255,255,0.7);
+}
+
+.subject-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 8px 0;
+}
+
+.note-author-small {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin: 5px 0;
+}
+
+.note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 10px 0;
+}
+
+.cta-section {
+    text-align: center;
+    padding: 60px 40px;
+    background: rgba(59,130,246,0.15);
+    margin-top: 50px;
+}
+
+.cta-section h2 {
+    color: white;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.cta-section p {
+    color: rgba(255,255,255,0.8);
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.btn-large {
+    display: inline-block;
+    padding: 12px 30px;
+    font-size: 16px;
+    margin: 10px;
+}
+
+@media (max-width: 768px) {
+    .stats-section {
+        padding: 30px 20px;
+    }
+
+    .cta-section {
+        padding: 40px 20px;
+    }
+
+    .cta-section h2 {
+        font-size: 24px;
+    }
+}
+</style>
+
+{% endblock %}

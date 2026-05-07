@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Notes - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+        <h2>📤 Upload Your Notes</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.title.label }}
+                {% if form.title.errors %}
+                    {{ form.title(class="form-control is-invalid", placeholder="e.g., Chapter 5 - Data Structures") }}
+                    <div class="error-messages">
+                        {% for error in form.title.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.title(class="form-control", placeholder="e.g., Chapter 5 - Data Structures") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.subject.label }}
+                {% if form.subject.errors %}
+                    {{ form.subject(class="form-control is-invalid", placeholder="e.g., Computer Science, Mathematics") }}
+                    <div class="error-messages">
+                        {% for error in form.subject.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.subject(class="form-control", placeholder="e.g., Computer Science, Mathematics") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.description.label }}
+                {% if form.description.errors %}
+                    {{ form.description(rows=4, class="form-control is-invalid", placeholder="Add a brief description...") }}
+                    <div class="error-messages">
+                        {% for error in form.description.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.description(rows=4, class="form-control", placeholder="Add a brief description...") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.file.label }}
+                {% if form.file.errors %}
+                    {{ form.file(class="form-control is-invalid") }}
+                    <div class="error-messages">
+                        {% for error in form.file.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.file(class="form-control") }}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>
+                    {{ form.is_public() }}
+                    Make this note public (anyone can see and download)
+                </label>
+            </div>
+
+            {{ form.submit(value="Upload Note", class="btn btn-submit") }}
+        </form>
+    </div>
+</div>
+
+<style>
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: white;
+    font-weight: 500;
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"],
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-family: inherit;
+}
+
+.form-group input[type="text"]::placeholder,
+.form-group textarea::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="file"]:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #7dd3fc;
+    background: rgba(255,255,255,0.15);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+.error-messages {
+    color: #fca5a5;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.btn-submit {
+    width: 100% !important;
+    margin-top: 15px;
+}
+</style>
+{% endblock %}

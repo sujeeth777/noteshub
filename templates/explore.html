@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Notes - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color:white; margin-bottom:20px;">🌍 Explore Public Notes</h1>
+
+    <!-- SEARCH -->
+    <form method="GET" class="search-box">
+        <input 
+            type="text"
+            name="search"
+            placeholder="Search by title, subject, or keyword..."
+            value="{{ search or '' }}"
+        >
+    </form>
+
+    <!-- SORT OPTIONS -->
+    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        {# Recent button: active or not #}
+        {% if sort == 'recent' or not sort %}
+            <a href="{{ url_for('main.explore', search=search, sort='recent') }}" class="btn btn-active" style="background: #3b82f6;">
+                📅 Recent
+            </a>
+        {% else %}
+            <a href="{{ url_for('main.explore', search=search, sort='recent') }}" class="btn" style="background: rgba(255,255,255,0.1);">
+                📅 Recent
+            </a>
+        {% endif %}
+
+        {# Popular button: active or not #}
+        {% if sort == 'popular' %}
+            <a href="{{ url_for('main.explore', search=search, sort='popular') }}" class="btn btn-active" style="background: #3b82f6;">
+                🔥 Popular
+            </a>
+        {% else %}
+            <a href="{{ url_for('main.explore', search=search, sort='popular') }}" class="btn" style="background: rgba(255,255,255,0.1);">
+                🔥 Popular
+            </a>
+        {% endif %}
+
+        <a href="/subjects" class="btn" style="background: rgba(255,255,255,0.1);">
+            📚 By Subject
+        </a>
+    </div>
+
+    <!-- NOTES GRID -->
+    {% if notes.items %}
+        <div class="notes-grid">
+            {% for note in notes.items %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p class="subject-tag">{{ note.subject }}</p>
+                    {% if note.description %}
+                        <p class="note-preview">{{ note.description[:100] }}...</p>
+                    {% endif %}
+                    <p class="note-author-small">By <a href="/profile/{{ note.author.username }}" style="color: #7dd3fc; text-decoration: none;">{{ note.author.username }}</a></p>
+                    <p class="note-date">{{ note.created_at.strftime('%b %d, %Y') }}</p>
+                    <div class="note-meta">
+                        <span>⬇ {{ note.downloads }}</span>
+                        <span>🌍 Public</span>
+                    </div>
+                    <a class="btn" href="/notes/{{ note.id }}">View</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if notes.pages > 1 %}
+            <div class="pagination">
+                {% if notes.has_prev %}
+                    <a href="{{ url_for('main.explore', search=search, sort=sort, page=notes.prev_num) }}" class="btn">← Previous</a>
+                {% endif %}
+
+                {% for page_num in notes.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == notes.page %}
+                            <span class="page-current">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('main.explore', search=search, sort=sort, page=page_num) }}" class="btn">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if notes.has_next %}
+                    <a href="{{ url_for('main.explore', search=search, sort=sort, page=notes.next_num) }}" class="btn">Next →</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.1); border-radius: 12px;">
+            <h2 style="color: white;">No public notes available</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-top: 10px;">
+                {% if search %}
+                    No notes match your search. Try different keywords.
+                {% else %}
+                    Be the first to share your notes with the community!
+                {% endif %}
+            </p>
+            {% if session.get('user_id') %}
+                <a href="/notes/upload" class="btn" style="margin-top: 20px;">Upload Notes</a>
+            {% else %}
+                <a href="/register" class="btn" style="margin-top: 20px;">Join to Upload</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.subject-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 8px 0;
+}
+
+.note-preview {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+.note-author-small {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin: 5px 0;
+}
+
+.note-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin: 5px 0;
+}
+
+.note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 10px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.page-current {
+    padding: 8px 12px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

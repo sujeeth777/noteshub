@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - NotesHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: white; margin-bottom: 10px;">🔍 Search Results</h1>
+    <p style="color: rgba(255,255,255,0.7); margin-bottom: 30px;">
+        Results for: <strong>{{ query }}</strong>
+    </p>
+
+    {% if notes.items %}
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">
+            Found {{ notes.total }} note(s)
+        </p>
+
+        <div class="notes-grid">
+            {% for note in notes.items %}
+                <div class="note-card">
+                    <h3>{{ note.title }}</h3>
+                    <p class="subject-tag">{{ note.subject }}</p>
+                    {% if note.description %}
+                        <p class="note-preview">{{ note.description[:100] }}...</p>
+                    {% endif %}
+                    <p class="note-author-small">By {{ note.author.username }}</p>
+                    <p class="note-date">{{ note.created_at.strftime('%b %d, %Y') }}</p>
+                    <div class="note-meta">
+                        <span>⬇ {{ note.downloads }}</span>
+                        <span>{% if note.is_public %}🌍 Public{% else %}🔒 Private{% endif %}</span>
+                    </div>
+                    <a class="btn" href="/notes/{{ note.id }}">View</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if notes.pages > 1 %}
+            <div class="pagination">
+                {% if notes.has_prev %}
+                    <a href="{{ url_for('notes.search', q=query, page=notes.prev_num) }}" class="btn">← Previous</a>
+                {% endif %}
+
+                {% for page_num in notes.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == notes.page %}
+                            <span class="page-current">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('notes.search', q=query, page=page_num) }}" class="btn">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if notes.has_next %}
+                    <a href="{{ url_for('notes.search', q=query, page=notes.next_num) }}" class="btn">Next →</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <h2 style="color: white;">No results found</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-top: 10px;">
+                Try searching with different keywords
+            </p>
+            <a href="/explore" class="btn" style="margin-top: 20px;">Browse All Notes</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.subject-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 8px 0;
+}
+
+.note-preview {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+.note-author-small {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin: 5px 0;
+}
+
+.note-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin: 5px 0;
+}
+
+.note-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 10px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.page-current {
+    padding: 8px 12px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}
