@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, session, redirect, url_for, request, flash
+from flask import Blueprint, render_template, session, redirect, url_for, request, flash, jsonify
 from functools import wraps
+from datetime import datetime
 from models import db, Note, User
 from forms import SearchForm
 
@@ -173,3 +174,25 @@ def internal_error(error):
     """Handle 500 errors"""
     db.session.rollback()
     return render_template('500.html'), 500
+
+
+@main_bp.route('/health')
+def health():
+    """Health check endpoint for load balancers and monitoring"""
+    try:
+        # Check database connection
+        db.session.execute('SELECT 1')
+        db_status = 'healthy'
+    except Exception as e:
+        db_status = 'unhealthy'
+
+    status = 'healthy' if db_status == 'healthy' else 'degraded'
+
+    return jsonify({
+        'status': status,
+        'timestamp': datetime.utcnow().isoformat(),
+        'checks': {
+            'database': db_status,
+            'version': '1.0.0'
+        }
+    }), 200 if status == 'healthy' else 503
